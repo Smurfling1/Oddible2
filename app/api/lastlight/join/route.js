@@ -1,0 +1,57 @@
+// LAST LIGHT: the game calls this the first time someone plays, and it pings you.
+// Set these in Vercel -> Project -> Settings -> Environment Variables, then redeploy:
+//   DISCORD_WEBHOOK_URL  a Discord channel webhook (phone notifications through the Discord app)
+//   RESEND_API_KEY + NOTIFY_EMAIL  (optional) also send an email through resend.com
+export const runtime = "nodejs";
+
+const recent = new Map(); // ip -> last time, simple spam guard
+
+function clean(v, max) {
+  return String(v ?? "").replace(/[@`<>]/g, "").replace(/[\r\n]+/g, " ").trim().slice(0, max);
+}
+
+export async function POST(req) {
+  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
+  const now = Date.now();
+  if (now - (recent.get(ip) || 0) < 60_000) return Response.json({ ok: true, skipped: "rate" });
+  recent.set(ip, now);
+  if (recent.size > 5000) recent.clear();
+
+  let body = {};
+  try { body = await req.json(); } catch { return Response.json({ ok: false }, { status: 400 }); }
+  const name = clean(body.name, 20) || "Survivor";
+  const platform = clean(body.platform, 20) || "unknown";
+  const kind = body.kind === "back" ? "back" : "new";
+  const text = kind === "new"
+    ? `🧟 New LAST LIGHT player: **${name}** (${platform})`
+    : `🔦 ${name} is playing LAST LIGHT (${platform})`;
+
+  const jobs = [];
+  const hook = process.env.DISCORD_WEBHOOK_URL;
+  if (hook) {
+    jobs.push(fetch(hook, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content: text, allowed_mentions: { parse: [] } }),
+    }));
+  }
+  const key = process.env.RESEND_API_KEY, to = process.env.NOTIFY_EMAIL;
+  if (key && to) {
+    jobs.push(fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: "LAST LIGHT <onboarding@resend.dev>",
+        to: [to],
+        subject: kind === "new" ? `New player: ${name}` : `${name} is playing`,
+        text: text.replace(/\*\*/g, ""),
+      }),
+    }));
+  }
+  await Promise.allSettled(jobs);
+  return Response.json({ ok: true, sent: jobs.length });
+}
+
+export async function OPTIONS() {
+  return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "Content-Type" } });
+}
