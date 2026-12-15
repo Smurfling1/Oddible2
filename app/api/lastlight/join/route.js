@@ -21,11 +21,11 @@ export async function POST(req) {
   // Spam guard: the same player on the same device at most once every 20 seconds,
   // and no more than 10 alerts a minute from one internet connection
   const now = Date.now();
-  const key = ip + "|" + name + "|" + platform;
-  if (now - (recent.get(key) || 0) < 20_000) return Response.json({ ok: true, skipped: "repeat" });
+  const rkey = ip + "|" + name + "|" + platform;
+  if (now - (recent.get(rkey) || 0) < 20_000) return Response.json({ ok: true, skipped: "repeat" });
   const burst = (recent.get(ip) || []).filter(t => now - t < 60_000);
   if (burst.length >= 10) return Response.json({ ok: true, skipped: "rate" });
-  recent.set(key, now); recent.set(ip, [...burst, now]);
+  recent.set(rkey, now); recent.set(ip, [...burst, now]);
   if (recent.size > 5000) recent.clear();
   const kind = body.kind === "back" ? "back" : "new";
   const text = kind === "new"
