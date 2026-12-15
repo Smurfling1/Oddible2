@@ -1,5 +1,6 @@
 // LAST LIGHT: the game calls this the first time someone plays, and it pings you.
 // Set these in Vercel -> Project -> Settings -> Environment Variables, then redeploy:
+//   (ntfy works with no setup: install the ntfy app and subscribe to the topic below)
 //   DISCORD_WEBHOOK_URL  a Discord channel webhook (phone notifications through the Discord app)
 //   RESEND_API_KEY + NOTIFY_EMAIL  (optional) also send an email through resend.com
 export const runtime = "nodejs";
@@ -27,6 +28,13 @@ export async function POST(req) {
     : `🔦 ${name} is playing LAST LIGHT (${platform})`;
 
   const jobs = [];
+  // Phone push through the free ntfy app (subscribe to this topic in the app)
+  const topic = process.env.NTFY_TOPIC || "lastlight-68db8a7bffbb";
+  jobs.push(fetch(`https://ntfy.sh/${topic}`, {
+    method: "POST",
+    headers: { Title: kind === "new" ? "New LAST LIGHT player" : "LAST LIGHT", Tags: "zombie", Priority: "high" },
+    body: text.replace(/\*\*/g, ""),
+  }));
   const hook = process.env.DISCORD_WEBHOOK_URL;
   if (hook) {
     jobs.push(fetch(hook, {
