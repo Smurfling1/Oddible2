@@ -13,15 +13,20 @@ function clean(v, max) {
 
 export async function POST(req) {
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
-  const now = Date.now();
-  if (now - (recent.get(ip) || 0) < 60_000) return Response.json({ ok: true, skipped: "rate" });
-  recent.set(ip, now);
-  if (recent.size > 5000) recent.clear();
-
   let body = {};
   try { body = await req.json(); } catch { return Response.json({ ok: false }, { status: 400 }); }
   const name = clean(body.name, 20) || "Survivor";
   const platform = clean(body.platform, 20) || "unknown";
+
+  // Spam guard: the same player on the same device at most once every 20 seconds,
+  // and no more than 10 alerts a minute from one internet connection
+  const now = Date.now();
+  const key = ip + "|" + name + "|" + platform;
+  if (now - (recent.get(key) || 0) < 20_000) return Response.json({ ok: true, skipped: "repeat" });
+  const burst = (recent.get(ip) || []).filter(t => now - t < 60_000);
+  if (burst.length >= 10) return Response.json({ ok: true, skipped: "rate" });
+  recent.set(key, now); recent.set(ip, [...burst, now]);
+  if (recent.size > 5000) recent.clear();
   const kind = body.kind === "back" ? "back" : "new";
   const text = kind === "new"
     ? `🧟 New LAST LIGHT player: **${name}** (${platform})`
