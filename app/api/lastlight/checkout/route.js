@@ -1,0 +1,39 @@
+// The game asks for a checkout page for one item; the player pays on Stripe's own page.
+import { CATALOG, validPlayerId, stripe } from "../../../../lib/lastlightStore";
+export const runtime = "nodejs";
+
+const recent = new Map();
+
+export async function POST(req) {
+  let body = {};
+  try { body = await req.json(); } catch { return Response.json({ error: "bad request" }, { status: 400 }); }
+  const { playerId, item } = body;
+  const entry = CATALOG[item];
+  if (!validPlayerId(playerId) || !entry) return Response.json({ error: "unknown item or player" }, { status: 400 });
+  const price = process.env[entry.priceEnv];
+  if (!process.env.STRIPE_SECRET_KEY || !price) return Response.json({ error: "store not open yet" }, { status: 503 });
+
+  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+  const now = Date.now();
+  if (now - (recent.get(ip) || 0) < 3000) return Response.json({ error: "slow down" }, { status: 429 });
+  recent.set(ip, now); if (recent.size > 5000) recent.clear();
+
+  const site = process.env.SITE_URL || "https://oddible.co.uk";
+  try {
+    const s = await stripe("checkout/sessions", {
+      mode: "payment",
+      "line_items[0][price]": price,
+      "line_items[0][quantity]": "1",
+      client_reference_id: playerId,
+      "metadata[playerId]": playerId,
+      "metadata[item]": item,
+      "payment_intent_data[metadata][playerId]": playerId,
+      "payment_intent_data[metadata][item]": item,
+      success_url: `${site}/lastlight/purchase?ok=1&item=${encodeURIComponent(item)}`,
+      cancel_url: `${site}/lastlight/purchase?ok=0`,
+    });
+    return Response.json({ url: s.url });
+  } catch (e) {
+    return Response.json({ error: "could not start checkout" }, { status: 502 });
+  }
+}
