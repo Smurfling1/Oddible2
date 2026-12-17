@@ -17,7 +17,6 @@
   @media (orientation: portrait) and (max-width: 900px) { #ll-rotate { display:flex; } }
   #ll-fs { position:fixed; right:12px; top:12px; z-index:50; background:rgba(0,0,0,.45); color:#fff; border:1px solid rgba(255,255,255,.3); border-radius:10px; padding:8px 12px; font:600 14px system-ui; }
 </style>
-
 <script id="ll-pl-guard">
 (function () {
   function msgOf(e) { try { return String((e && (e.message || (e.reason && (e.reason.message || e.reason)) || e)) || ''); } catch (x) { return ''; } }

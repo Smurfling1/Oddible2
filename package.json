@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "predev": "node scripts/assemble-lastlight-data.js",
+    "prebuild": "node scripts/assemble-lastlight-data.js"
   },
   "dependencies": {
     "next": "^15.2.0",
