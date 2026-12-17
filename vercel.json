@@ -1,0 +1,3 @@
+{
+  "buildCommand": "node scripts/assemble-lastlight-data.js && next build"
+}
