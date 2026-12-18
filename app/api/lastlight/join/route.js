@@ -1,4 +1,5 @@
-// LAST LIGHT: the game calls this the first time someone plays, and it pings you.
+// LAST LIGHT: the game calls this every time someone opens it (once per launch / page load), and it pings you:
+// "new" the first time on a device, "back" with that device's visit number after that.
 // Set these in Vercel -> Project -> Settings -> Environment Variables, then redeploy:
 //   (ntfy works with no setup: install the ntfy app and subscribe to the topic below)
 //   DISCORD_WEBHOOK_URL  a Discord channel webhook (phone notifications through the Discord app)
@@ -28,9 +29,10 @@ export async function POST(req) {
   recent.set(rkey, now); recent.set(ip, [...burst, now]);
   if (recent.size > 5000) recent.clear();
   const kind = body.kind === "back" ? "back" : "new";
+  const visits = Math.max(0, Math.min(100000, Math.floor(Number(body.visits) || 0)));
   const text = kind === "new"
     ? `🧟 New LAST LIGHT player: **${name}** (${platform})`
-    : `🔦 ${name} is playing LAST LIGHT (${platform})`;
+    : `🔦 **${name}** is back on LAST LIGHT (${platform}${visits > 1 ? `, visit #${visits}` : ""})`;
 
   const jobs = [];
   // Phone push through the free ntfy app (subscribe to this topic in the app)
@@ -56,7 +58,7 @@ export async function POST(req) {
       body: JSON.stringify({
         from: "LAST LIGHT <onboarding@resend.dev>",
         to: [to],
-        subject: kind === "new" ? `New player: ${name}` : `${name} is playing`,
+        subject: kind === "new" ? `New player: ${name}` : `${name} is back${visits > 1 ? ` (visit #${visits})` : ""}`,
         text: text.replace(/\*\*/g, ""),
       }),
     }));
