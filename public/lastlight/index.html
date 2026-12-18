@@ -17,6 +17,25 @@
   @media (orientation: portrait) and (max-width: 900px) { #ll-rotate { display:flex; } }
   #ll-fs { position:fixed; right:12px; top:12px; z-index:50; background:rgba(0,0,0,.45); color:#fff; border:1px solid rgba(255,255,255,.3); border-radius:10px; padding:8px 12px; font:600 14px system-ui; }
 </style>
+
+<script id="ll-pl-guard">
+(function () {
+  function msgOf(e) { try { return String((e && (e.message || (e.reason && (e.reason.message || e.reason)) || e)) || ''); } catch (x) { return ''; } }
+  window.llIgnoreErr = function (e) {
+    var m = msgOf(e) + ' ' + ((e && e.reason && e.reason.name) || (e && e.name) || '');
+    return /pointer ?lock|NotAllowedError|WrongDocumentError|user gesture is required/i.test(m);
+  };
+  // every pointer-lock request (Unity's too) gets its rejection caught, so it can never surface as an error
+  var P = Element.prototype, orig = P.requestPointerLock;
+  if (orig && !orig.__llSafe) {
+    var safe = function () { try { var r = orig.apply(this, arguments); if (r && typeof r.catch === 'function') r.catch(function () {}); return r; } catch (x) { return undefined; } };
+    safe.__llSafe = true; P.requestPointerLock = safe;
+  }
+  window.addEventListener('unhandledrejection', function (ev) { if (window.llIgnoreErr(ev)) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
+  window.addEventListener('error', function (ev) { if (window.llIgnoreErr(ev)) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
+  document.addEventListener('pointerlockerror', function (ev) { ev.stopImmediatePropagation(); }, true);
+})();
+</script>
 </head>
   <body>
     <div id="unity-container" class="unity-desktop">
