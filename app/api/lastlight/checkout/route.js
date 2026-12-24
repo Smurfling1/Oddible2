@@ -1,5 +1,5 @@
 // The game asks for a checkout page for one Gold pack; the player pays on Stripe's own page.
-import { CATALOG, validPlayerId, stripe, storeOpen } from "../../../../lib/lastlightStore";
+import { CATALOG, validPlayerId, stripe, storeOpen, isLive, whyNot } from "../../../../lib/lastlightStore";
 export const runtime = "nodejs";
 
 const recent = new Map();
@@ -36,7 +36,9 @@ export async function POST(req) {
       cancel_url: `${site}/lastlight/purchase?ok=0`,
     });
     return Response.json({ url: s.url });
-  } catch {
-    return Response.json({ error: "could not start checkout" }, { status: 502 });
+  } catch (e) {
+    const why = whyNot(e);
+    console.error("lastlight checkout:", why);
+    return Response.json({ error: isLive() ? "could not start checkout" : why }, { status: 502 });
   }
 }
