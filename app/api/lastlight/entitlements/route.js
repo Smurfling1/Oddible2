@@ -1,17 +1,17 @@
-// The game asks: what does this player own? (answered from the server's records, never from the game)
-import { owned, validPlayerId, CATALOG } from "../../../../lib/lastlightStore";
+// The game asks: what has this player paid for? (answered from the server's records, never from the game)
+import { purchases, validPlayerId, storeOpen, CATALOG } from "../../../../lib/lastlightStore";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+const H = { headers: { "Cache-Control": "no-store" } };
 
 export async function GET(req) {
   const playerId = new URL(req.url).searchParams.get("playerId");
-  if (!validPlayerId(playerId)) return Response.json({ owned: [] }, { status: 400 });
-  // Until payments are switched on (Stripe key + database added in Vercel), every map is free for everyone.
-  const storeOpen = !!process.env.STRIPE_SECRET_KEY && !!(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL);
-  if (!storeOpen) return Response.json({ owned: Object.keys(CATALOG), storeOpen: false }, { headers: { "Cache-Control": "no-store" } });
+  if (!validPlayerId(playerId)) return Response.json({ owned: [], purchases: [] }, { status: 400 });
+  if (!storeOpen()) return Response.json({ owned: [], purchases: [], packs: [], storeOpen: false }, H);
   try {
-    return Response.json({ owned: await owned(playerId), storeOpen: true }, { headers: { "Cache-Control": "no-store" } });
+    const packs = Object.entries(CATALOG).map(([sku, p]) => ({ sku, gold: p.gold, price: `£${(p.pence / 100).toFixed(2)}` }));
+    return Response.json({ owned: [], purchases: await purchases(playerId), packs, storeOpen: true }, H);
   } catch {
-    return Response.json({ owned: [], error: "store unavailable" }, { status: 503 });
+    return Response.json({ error: "store unavailable" }, { status: 503 });
   }
 }
