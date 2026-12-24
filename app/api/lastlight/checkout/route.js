@@ -21,6 +21,8 @@ export async function POST(req) {
   try {
     const s = await stripe("checkout/sessions", {
       mode: "payment",
+      // Stripe turns "Managed Payments" on by default for new accounts. It adds tax on top of the price and bans the terms text below.
+      "managed_payments[enabled]": "false",
       "line_items[0][price_data][currency]": "gbp",
       "line_items[0][price_data][unit_amount]": String(entry.pence),
       "line_items[0][price_data][product_data][name]": `LAST LIGHT: ${entry.name}`,
