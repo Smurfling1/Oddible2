@@ -24,7 +24,7 @@
   function msgOf(e) { try { return String((e && (e.message || (e.reason && (e.reason.message || e.reason)) || e)) || ''); } catch (x) { return ''; } }
   window.llIgnoreErr = function (e) {
     var m = msgOf(e) + ' ' + ((e && e.reason && e.reason.name) || (e && e.name) || '');
-    return /pointer ?lock|NotAllowedError|WrongDocumentError|user gesture is required/i.test(m);
+    return /pointer ?lock|screen\.orientation|requestFullscreen|NotAllowedError|WrongDocumentError|user gesture is required/i.test(m);
   };
   // every pointer-lock request (Unity's too) gets its rejection caught, so it can never surface as an error
   var P = Element.prototype, orig = P.requestPointerLock;
@@ -162,7 +162,7 @@
     </script>
   
 <div id="ll-rotate"><span>&#x21BB;</span>Turn your phone sideways to play LAST LIGHT</div>
-<button id="ll-fs" onclick="var c=document.getElementById('unity-canvas'); (c.requestFullscreen||c.webkitRequestFullscreen||function(){}).call(c); try{screen.orientation.lock('landscape')}catch(e){}">&#x26F6; Fullscreen</button>
+<button id="ll-fs" onclick="var c=document.getElementById('unity-canvas'); var q=function(p){if(p&amp;&amp;p.catch)p.catch(function(){})}; try{q((c.requestFullscreen||c.webkitRequestFullscreen||function(){}).call(c)); q(screen.orientation.lock('landscape'))}catch(e){}">&#x26F6; Fullscreen</button>
 <script id="ll-fs-fix">
 (function () {
   var b = document.getElementById('ll-fs'), n = navigator;
