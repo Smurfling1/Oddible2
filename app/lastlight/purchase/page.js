@@ -1,4 +1,4 @@
-import { purchase, storeOpen } from "../../../lib/lastlightStore";
+import { purchase, configured } from "../../../lib/lastlightStore";
 export const metadata = { title: "LAST LIGHT - Purchase", robots: { index: false }, referrer: "no-referrer" };
 export const dynamic = "force-dynamic";
 
@@ -7,7 +7,7 @@ export default async function Purchase({ searchParams }) {
   const ok = sp?.ok === "1";
   const id = typeof sp?.s === "string" && /^cs_[A-Za-z0-9_]{10,200}$/.test(sp.s) ? sp.s : null;
   let p = null;
-  if (ok && id && storeOpen()) { try { p = await purchase(id); } catch {} }
+  if (ok && id && configured()) { try { p = await purchase(id); } catch {} }
   const waiting = ok && id && !p;
   return (
     <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#0b1022", color: "#fff", fontFamily: "system-ui, sans-serif", padding: 24 }}>

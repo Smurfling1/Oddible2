@@ -6,7 +6,7 @@ export async function POST(req) {
   let body = {};
   try { body = await req.json(); } catch { return Response.json({ error: "bad request" }, { status: 400 }); }
   if (!validPlayerId(body?.playerId)) return Response.json({ error: "unknown player" }, { status: 400 });
-  if (!storeOpen()) return Response.json({ error: "store not open yet" }, { status: 503 });
+  if (!storeOpen(req)) return Response.json({ error: "store not open yet" }, { status: 503 });
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
   try {
     if (!(await allowed(ip, "restore", 8, 600))) return Response.json({ error: "Too many tries - wait 10 minutes" }, { status: 429 });

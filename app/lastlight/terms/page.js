@@ -18,7 +18,7 @@ export default function Terms() {
         <H>Under 18</H>
         <p>Ask a parent or guardian before buying anything.</p>
         <H>Payments and your details</H>
-        <p>Payments are handled by Stripe. We never see or store your card details. We keep the pack you bought, your player ID, the email you gave Stripe and the restore code, so that we can deliver it, restore it and refund it.</p>
+        <p>Payments are handled by Stripe. We never see or store your card details. We keep the pack you bought, your player ID, the email you gave Stripe and the restore code, so that we can deliver it, restore it and refund it. Those records are kept in a database in the United States.</p>
         <H>Contact</H>
         <p>{seller ? `Sold by ${seller}. ` : ""}{mail ? <>Email <a href={`mailto:${mail}`} style={{ color: "#ffc94d" }}>{mail}</a>.</> : null}</p>
       </div>

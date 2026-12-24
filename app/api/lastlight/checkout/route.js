@@ -10,7 +10,7 @@ export async function POST(req) {
   const { playerId, item } = body || {};
   const entry = typeof item === "string" && Object.hasOwn(CATALOG, item) ? CATALOG[item] : null;
   if (!validPlayerId(playerId) || !entry) return Response.json({ error: "unknown item or player" }, { status: 400 });
-  if (!storeOpen()) return Response.json({ error: "store not open yet" }, { status: 503 });
+  if (!storeOpen(req)) return Response.json({ error: "store not open yet" }, { status: 503 });
 
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
   const now = Date.now();
