@@ -1,6 +1,8 @@
 // Accounts and cloud saves for LAST LIGHT (see lib/lastlightSave.js).
 // With an email: signup, login, reset, remove. With the token a signed-in device holds: check, save, logout.
 import { allowed, databaseReady } from "../../../../lib/lastlightStore";
+import { after } from "next/server";
+import { welcome } from "../../../../lib/lastlightMail";
 import { cleanEmail, emailId, weak, goodSave, validToken, signup, login, reset, removeAccount, whose, logout, load, save } from "../../../../lib/lastlightSave";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +29,9 @@ export async function POST(req) {
       if (b.action === "reset") return say(await reset(email, b.code, b.password));
       if (!goodSave(b.data)) return say({ error: "This device's save is damaged" });
       if (!(await allowed(ip, "acctnew", 10, 3600))) return say(SLOW, 429);
-      return say(await signup(email, b.password, b.data));
+      const made = await signup(email, b.password, b.data);
+      if (made.ok) after(() => welcome(email));      // sent once the answer has gone back, so a slow mail service never holds up the game
+      return say(made);
     }
     if (!validToken(b.token)) return say({ error: "Please sign in again", out: true }, 401);
     if (b.action === "logout") return say(await logout(b.token));
