@@ -19,6 +19,9 @@ export default function Terms() {
         <p>Ask a parent or guardian before buying anything.</p>
         <H>Payments and your details</H>
         <p>Payments are handled by Stripe. We never see or store your card details. We keep the pack you bought, your player ID, the email you gave Stripe and the restore code, so that we can deliver it, restore it and refund it. Those records are kept in a database in the United States.</p>
+        <H>Accounts and cloud saves</H>
+        <p>An account is free and optional: you can play without one. It keeps your progress and the name you play under online, so any device you sign in on has them. We store your email and password only in a scrambled form that can't be turned back, so we can't see either, and we use them for nothing except signing you in. The recovery code you get when you sign up is the way back in if you forget your password. DELETE ACCOUNT in the game removes everything straight away, and an account nobody has used for 800 days is deleted.</p>
+        <p>Under 13? Ask a parent or guardian to make the account for you.</p>
         <H>Contact</H>
         <p>{seller ? `Sold by ${seller}. ` : ""}{mail ? <>Email <a href={`mailto:${mail}`} style={{ color: "#ffc94d" }}>{mail}</a>.</> : null}</p>
       </div>
