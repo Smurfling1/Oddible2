@@ -46,7 +46,7 @@
 </div>
 <script>
 (function () {
-  var total = 40, box = document.getElementById('ll-load'), bar = document.getElementById('ll-bar'), say = document.getElementById('ll-say'), slow = document.getElementById('ll-slow'), last = 0, at = Date.now(), t0 = at;
+  var total = 45, box = document.getElementById('ll-load'), bar = document.getElementById('ll-bar'), say = document.getElementById('ll-say'), slow = document.getElementById('ll-slow'), last = 0, at = Date.now(), t0 = at;
   window.llProgress = function (p) {
     if (p > last) { last = p; at = Date.now(); slow.textContent = ''; }
     bar.style.width = Math.min(100, p * 100) + '%';
