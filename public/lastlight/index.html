@@ -17,6 +17,7 @@
   @media (orientation: portrait) and (max-width: 900px) { #ll-rotate { display:flex; } }
   html, body, #ll-fs, #ll-rotate, #unity-canvas { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   #ll-fs { position:fixed; right:12px; top:12px; z-index:50; background:rgba(0,0,0,.45); color:#fff; border:1px solid rgba(255,255,255,.3); border-radius:10px; padding:8px 12px; font:600 14px system-ui; }
+  @media (max-width:1000px) { #ll-fs { width:32px; height:32px; padding:0 !important; font-size:0 !important; opacity:.75; right:4px !important; top:4px !important; } #ll-fs::before { content:'\26F6'; font-size:17px; line-height:30px; } }
 </style>
 
 <script id="ll-pl-guard">
